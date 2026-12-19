@@ -117,11 +117,11 @@ async def availability(rid, day):
         if room.is_active:
             for start, stop in await repo.occupied(c, rid, cursor, end):
                 if cursor < start:
-                    slots.append(dict(starts_at=cursor, ends_at=start))
+                    slots.append({"starts_at": cursor, "ends_at": start})
                 cursor = max(cursor, stop)
             if cursor < end:
-                slots.append(dict(starts_at=cursor, ends_at=end))
-    return dict(resource_id=rid, date=day, slots=slots)
+                slots.append({"starts_at": cursor, "ends_at": end})
+    return {"resource_id": rid, "date": day, "slots": slots}
 
 
 async def sweeper():
@@ -130,5 +130,7 @@ async def sweeper():
             async with db.transaction() as c:
                 await repo.expire(c)
         except (SQLAlchemyError, OSError, TimeoutError):
-            logging.exception("Не удалось отменить просроченные брони")
+            logging.getLogger(__name__).exception(
+                "Не удалось отменить просроченные брони"
+            )
         await asyncio.sleep(5)

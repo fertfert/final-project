@@ -32,12 +32,15 @@ async def page(conn, query, params, order, limit, offset):
         text(query + " ORDER BY " + order + " LIMIT :limit OFFSET :offset"),
         dict(params, limit=limit, offset=offset),
     )
-    return dict(
-        data=rows.mappings().all(),
-        pagination=dict(
-            total=total, limit=limit, offset=offset, has_more=offset + limit < total
-        ),
-    )
+    return {
+        "data": rows.mappings().all(),
+        "pagination": {
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "has_more": offset + limit < total,
+        },
+    }
 
 
 async def rooms(c, active, limit, offset, equipment_id):
@@ -74,7 +77,7 @@ async def account(c, name):
 async def save_token(c, digest, uid):
     await c.execute(
         text("INSERT INTO tokens(digest,user_id) VALUES(:digest,:uid)"),
-        dict(digest=digest, uid=uid),
+        {"digest": digest, "uid": uid},
     )
 
 

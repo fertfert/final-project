@@ -20,11 +20,11 @@ def upgrade():
             text(
                 "INSERT INTO users(username,password_hash,admin) VALUES(:name,:password,:admin)"
             ),
-            dict(
-                name=name,
-                password=PasswordHasher().hash(name + "-secret"),
-                admin=name == "admin",
-            ),
+            {
+                "name": name,
+                "password": PasswordHasher().hash(name + "-secret"),
+                "admin": name == "admin",
+            },
         )
 
 

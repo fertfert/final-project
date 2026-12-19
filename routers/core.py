@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response
-from fastapi.security import HTTPBearer
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from services import accounts
@@ -10,7 +10,11 @@ from services import accounts
 router = APIRouter()
 
 
-async def current(credentials=Depends(HTTPBearer(auto_error=False))):
+async def current(
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
+    ],
+):
     return await accounts.identify(credentials.credentials if credentials else "")
 
 

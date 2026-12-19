@@ -1,6 +1,6 @@
 from datetime import date as Date
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Header, Query, Request, Response
@@ -40,7 +40,7 @@ async def create(
     user: User,
     request: Request,
     response: Response,
-    idempotency_key: UUID = Header(),
+    idempotency_key: Annotated[UUID, Header()],
 ):
     row = await bookings.create(
         user.id, idempotency_key, body.model_dump(), request.app.state.calendar
@@ -54,15 +54,15 @@ async def listing(
     user: User,
     resource_id: int | None = Query(None, gt=0, lt=2**63),
     status: State | None = None,
-    lower: AwareDatetime | None = Query(None, alias="from"),
-    upper: AwareDatetime | None = Query(None, alias="to"),
+    lower: Annotated[AwareDatetime | None, Query(alias="from")] = None,
+    upper: Annotated[AwareDatetime | None, Query(alias="to")] = None,
     sort: str = "starts_at",
     limit: Limit = 20,
     offset: Offset = 0,
 ):
     return await bookings.listing(
         user.id,
-        dict(resource_id=resource_id, status=status, lower=lower, upper=upper),
+        {"resource_id": resource_id, "status": status, "lower": lower, "upper": upper},
         sort,
         limit,
         offset,

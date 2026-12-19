@@ -21,7 +21,12 @@ async def previous(c, uid, key):
 async def save(c, uid, key, payload, result):
     await c.execute(
         text("INSERT INTO attempts VALUES(:uid,:key,:payload,:result)"),
-        dict(uid=uid, key=key, payload=json.dumps(payload), result=json.dumps(result)),
+        {
+            "uid": uid,
+            "key": key,
+            "payload": json.dumps(payload),
+            "result": json.dumps(result),
+        },
     )
 
 
@@ -37,7 +42,7 @@ async def count_active(c, uid):
         text(
             "SELECT count(*) FROM bookings WHERE user_id=:uid AND status!='cancelled' AND ends_at>now()"
         ),
-        dict(uid=uid),
+        {"uid": uid},
     )
 
 
@@ -45,7 +50,7 @@ async def occupied(c, rid, start, end):
     result = await c.execute(
         text("""SELECT starts_at,ends_at FROM bookings WHERE resource_id=:rid
         AND status!='cancelled' AND starts_at<:end AND ends_at>:start ORDER BY starts_at"""),
-        dict(rid=rid, start=start, end=end),
+        {"rid": rid, "start": start, "end": end},
     )
     return result.all()
 
@@ -79,14 +84,14 @@ async def update(c, bid, state):
 
 
 async def listing(c, uid, filters, sort, limit, offset):
-    params = dict(uid=uid)
+    params = {"uid": uid}
     query = "SELECT * FROM bookings WHERE user_id=:uid"
-    for key, expression in dict(
-        resource_id="resource_id=",
-        status="status=",
-        lower="starts_at>=",
-        upper="starts_at<",
-    ).items():
+    for key, expression in {
+        "resource_id": "resource_id=",
+        "status": "status=",
+        "lower": "starts_at>=",
+        "upper": "starts_at<",
+    }.items():
         if filters[key] is not None:
             query += f" AND {expression}:{key}"
             params[key] = filters[key]

@@ -36,7 +36,7 @@ async def login(name, password):
             token = secrets.token_urlsafe(32)
             async with db.transaction() as c:
                 await db.save_token(c, digest(token), account.id)
-            return dict(access_token=token, token_type="bearer")
+            return {"access_token": token, "token_type": "bearer"}
     raise Problem("AUTH", "Неверные учётные данные")
 
 

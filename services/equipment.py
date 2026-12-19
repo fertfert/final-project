@@ -5,7 +5,7 @@ from .accounts import Problem, get_room, require_admin
 
 async def catalog():
     async with db.transaction() as c:
-        return dict(data=await equipment.catalog(c))
+        return {"data": await equipment.catalog(c)}
 
 
 async def create(user, name):

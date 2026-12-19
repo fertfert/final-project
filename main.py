@@ -39,12 +39,12 @@ app.include_router(core.router, prefix="/api/v1")
 def error(status, code, message, details=None):
     return JSONResponse(
         {
-            "error": dict(
-                code=code,
-                message=message,
-                details=details or [],
-                request_id=uuid4().hex,
-            )
+            "error": {
+                "code": code,
+                "message": message,
+                "details": details or [],
+                "request_id": uuid4().hex,
+            }
         },
         status_code=status,
     )
@@ -61,7 +61,7 @@ async def business(request, exc):
         "NON_WORKING_DAY": 422,
     }.get(exc.code, 409)
     details = (
-        [dict(field=exc.field, issue="business_rule", message=exc.message)]
+        [{"field": exc.field, "issue": "business_rule", "message": exc.message}]
         if exc.field
         else []
     )
@@ -77,11 +77,11 @@ async def validation(request, exc):
         "VALIDATION_ERROR",
         "Проверьте параметры запроса",
         [
-            dict(
-                field=".".join(map(str, i["loc"][1:])),
-                issue=i["type"],
-                message=i["msg"],
-            )
+            {
+                "field": ".".join(map(str, i["loc"][1:])),
+                "issue": i["type"],
+                "message": i["msg"],
+            }
             for i in exc.errors()
         ],
     )
