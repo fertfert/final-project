@@ -1,0 +1,40 @@
+name: rudn-booking
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-booking}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "booking", "-h", "127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  calendar:
+    build: .
+    command: uvicorn stub_calendar.main:app --host 0.0.0.0 --port 9000
+    ports: ["127.0.0.1:9000:9000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:9000/control/mode')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    command: sh -ec 'alembic upgrade head && exec uvicorn main:app --host 0.0.0.0'
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-booking}
+      CALENDAR_BASE_URL: ${CALENDAR_BASE_URL:-http://calendar:9000}
+    depends_on:
+      db: {condition: service_healthy}
+      calendar: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  data:

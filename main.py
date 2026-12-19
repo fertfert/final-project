@@ -1,0 +1,65 @@
+from uuid import uuid4
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from services.accounts import Problem
+from routers import core
+
+app = FastAPI()
+app.include_router(core.router, prefix="/api/v1")
+
+
+def error(status, code, message, details=None):
+    return JSONResponse(
+        {
+            "error": dict(
+                code=code,
+                message=message,
+                details=details or [],
+                request_id=uuid4().hex,
+            )
+        },
+        status_code=status,
+    )
+
+
+@app.exception_handler(Problem)
+async def business(request, exc):
+    status = {
+        "AUTH": 401,
+        "FORBIDDEN": 403,
+        "NOT_FOUND": 404,
+        "INVALID_REQUEST": 400,
+        "VALIDATION_ERROR": 422,
+        "NON_WORKING_DAY": 422,
+    }.get(exc.code, 409)
+    details = (
+        [dict(field=exc.field, issue="business_rule", message=exc.message)]
+        if exc.field
+        else []
+    )
+    return error(
+        status, "FORBIDDEN" if exc.code == "AUTH" else exc.code, exc.message, details
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation(request, exc):
+    return error(
+        422,
+        "VALIDATION_ERROR",
+        "Проверьте параметры запроса",
+        [
+            dict(
+                field=".".join(map(str, i["loc"][1:])),
+                issue=i["type"],
+                message=i["msg"],
+            )
+            for i in exc.errors()
+        ],
+    )
+
+
+@app.exception_handler(Exception)
+async def unexpected(request, exc):
+    return error(500, "INTERNAL_ERROR", "Внутренняя ошибка")
