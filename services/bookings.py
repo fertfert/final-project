@@ -129,6 +129,6 @@ async def sweeper():
         try:
             async with db.transaction() as c:
                 await repo.expire(c)
-        except SQLAlchemyError:
+        except (SQLAlchemyError, OSError, TimeoutError):
             logging.exception("Не удалось отменить просроченные брони")
         await asyncio.sleep(5)

@@ -6,5 +6,5 @@ FROM python:3.12-slim-bookworm
 COPY --from=build /install /usr/local
 WORKDIR /srv
 COPY . .
-USER 10001
+USER 10001:10001
 CMD ["uvicorn","main:app","--host","0.0.0.0"]

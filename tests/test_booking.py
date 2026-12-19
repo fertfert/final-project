@@ -44,3 +44,26 @@ async def test_private_read(alice, bob, booking_payload):
     created = await alice.post("/bookings", json=booking_payload, headers=idem())
     assert created.status_code == 201
     assert (await bob.get(f"/bookings/{created.json()['id']}")).status_code == 404
+
+
+async def test_concurrent_slow_calendar(alice, calendar, calendar_booking_payload):
+    import time
+    from datetime import datetime
+
+    await calendar("slow")
+    day = datetime.fromisoformat(calendar_booking_payload["starts_at"]).date()
+    started = time.monotonic()
+    responses = await asyncio.gather(
+        *(
+            alice.post(
+                "/bookings",
+                headers=idem(),
+                json=slot(calendar_booking_payload["resource_id"], hour=h, day=day),
+            )
+            for h in range(9, 13)
+        )
+    )
+    assert time.monotonic() - started < 15
+    assert all(
+        r.status_code == 201 and r.json()["calendar_data_stale"] for r in responses
+    )

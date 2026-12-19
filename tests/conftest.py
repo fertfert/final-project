@@ -1,3 +1,21 @@
-from .acceptance.conftest import admin, alice, anon, bob, booking_payload, resource
+from .acceptance.conftest import (
+    calendar,
+    calendar_booking_payload,
+    admin,
+    alice,
+    anon,
+    bob,
+    booking_payload,
+    resource,
+)
 
-__all__ = ["admin", "alice", "anon", "bob", "booking_payload", "resource"]
+__all__ = [
+    "calendar",
+    "calendar_booking_payload",
+    "admin",
+    "alice",
+    "anon",
+    "bob",
+    "booking_payload",
+    "resource",
+]
