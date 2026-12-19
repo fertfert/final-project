@@ -65,9 +65,13 @@ async def login(body: Login):
 
 @router.get("/resources", response_model=Rooms)
 async def rooms(
-    user: User, is_active: bool | None = None, limit: Limit = 20, offset: Offset = 0
+    user: User,
+    equipment_id: int | None = Query(None, gt=0, lt=2**63),
+    is_active: bool | None = None,
+    limit: Limit = 20,
+    offset: Offset = 0,
 ):
-    return await accounts.rooms(is_active, limit, offset)
+    return await accounts.rooms(is_active, limit, offset, equipment_id)
 
 
 @router.get("/resources/{resource_id}", response_model=Room)

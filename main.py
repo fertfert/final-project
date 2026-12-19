@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from repositories.db import engine, settings
-from routers import bookings, core
+from routers import bookings, core, equipment
 from services.accounts import Problem
 from services.bookings import sweeper
 from services.calendar import Calendar
@@ -32,6 +32,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(bookings.router, prefix="/api/v1")
+app.include_router(equipment.router, prefix="/api/v1")
 app.include_router(core.router, prefix="/api/v1")
 
 

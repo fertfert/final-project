@@ -60,9 +60,9 @@ async def detail(rid):
         return await get_room(c, rid)
 
 
-async def rooms(active, limit, offset):
+async def rooms(active, limit, offset, equipment_id):
     async with db.transaction() as c:
-        return await db.rooms(c, active, limit, offset)
+        return await db.rooms(c, active, limit, offset, equipment_id)
 
 
 async def create(user, values):

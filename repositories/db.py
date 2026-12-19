@@ -40,12 +40,18 @@ async def page(conn, query, params, order, limit, offset):
     )
 
 
-async def rooms(c, active, limit, offset):
+async def rooms(c, active, limit, offset, equipment_id):
     query = "SELECT * FROM resources"
     params = {}
     if active is not None:
         query += " WHERE is_active=:active"
         params["active"] = active
+    if equipment_id is not None:
+        query += " AND " if params else " WHERE "
+        query += (
+            "id IN (SELECT resource_id FROM room_equipment WHERE equipment_id=:eid)"
+        )
+        params["eid"] = equipment_id
     return await page(c, query, params, "id", limit, offset)
 
 
