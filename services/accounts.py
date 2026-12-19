@@ -1,6 +1,10 @@
-import asyncio, hashlib, secrets
+import asyncio
+import hashlib
+import secrets
+
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
+
 from repositories import db
 
 

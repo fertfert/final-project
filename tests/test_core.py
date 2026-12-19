@@ -1,4 +1,6 @@
-import httpx, os
+import os
+
+import httpx
 
 
 def test_wrong_password():

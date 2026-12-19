@@ -1,11 +1,37 @@
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from uuid import uuid4
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse
-from fastapi.exceptions import RequestValidationError
-from services.accounts import Problem
-from routers import core
 
-app = FastAPI()
+import httpx
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from repositories.db import engine, settings
+from routers import bookings, core
+from services.accounts import Problem
+from services.bookings import sweeper
+from services.calendar import Calendar
+
+
+@asynccontextmanager
+async def lifespan(app):
+    async with httpx.AsyncClient(
+        base_url=settings.calendar_base_url, timeout=httpx.Timeout(1.5, connect=0.7)
+    ) as client:
+        app.state.calendar = Calendar(client)
+        task = asyncio.create_task(sweeper())
+        try:
+            yield
+        finally:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+            await engine.dispose()
+
+
+app = FastAPI(lifespan=lifespan)
+app.include_router(bookings.router, prefix="/api/v1")
 app.include_router(core.router, prefix="/api/v1")
 
 

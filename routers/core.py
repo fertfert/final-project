@@ -1,8 +1,10 @@
 from datetime import datetime
 from typing import Annotated
-from fastapi import APIRouter, Depends, Response, Query, Path
+
+from fastapi import APIRouter, Depends, Path, Query, Response
 from fastapi.security import HTTPBearer
 from pydantic import BaseModel, Field
+
 from services import accounts
 
 router = APIRouter()
